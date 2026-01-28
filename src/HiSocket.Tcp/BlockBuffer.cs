@@ -6,8 +6,6 @@
 ***************************************************************/
 
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace HiSocket.Tcp
 {
@@ -31,6 +29,11 @@ namespace HiSocket.Tcp
         public T[] ReadFromHead(int count)
         {
             var data = TryReadFromHead(count);
+            int remain = Index - count;
+            if (remain > 0)
+            {
+                Array.Copy(Buffer, count, Buffer, 0, remain);
+            }
             DecreaseIndex(count);
             return data;
         }
@@ -47,11 +50,6 @@ namespace HiSocket.Tcp
             }
             T[] data = new T[count];
             Array.Copy(Buffer, 0, data, 0, count);
-            int remain = Index - count;
-            if (remain > 0)
-            {
-                Array.Copy(Buffer, count, Buffer, 0, remain);
-            }
             return data;
         }
 

@@ -1,9 +1,9 @@
 ﻿/***************************************************************
  * Description: Block buffer for reuse array
- * 
+ *
  * Documents: https://github.com/hiram3512/HiSocket
  * Support: hiramtan@live.com
-***************************************************************/
+ ***************************************************************/
 
 using System;
 using System.Net;
@@ -13,7 +13,7 @@ namespace HiSocket.Tcp
 {
     public class TcpSocket : ITcpSocket
     {
-        public System.Net.Sockets.Socket Socket { get; private set; }
+        public Socket Socket { get; private set; }
 
         /// <summary>
         /// trigger when connecting
@@ -26,7 +26,7 @@ namespace HiSocket.Tcp
         public event Action OnConnected;
 
         /// <summary>
-        /// Trigger when disconnecte
+        /// Trigger when disconnect
         /// </summary>
         public event Action OnDisconnected;
 
@@ -62,13 +62,12 @@ namespace HiSocket.Tcp
             ConnectingEvent();
             try
             {
-                Socket = new System.Net.Sockets.Socket(endPoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+                Socket = new Socket(endPoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
                 Socket.BeginConnect(endPoint, ConnectCallback, Socket);
             }
             catch (Exception e)
             {
                 ExceptionEvent(e);
-                return;
             }
         }
 
@@ -76,14 +75,14 @@ namespace HiSocket.Tcp
         {
             try
             {
-                var socket = ar.AsyncState as System.Net.Sockets.Socket;
-                socket.EndConnect(ar);
+                if (ar.AsyncState is Socket socket) socket.EndConnect(ar);
             }
             catch (Exception e)
             {
                 ExceptionEvent(e);
                 return;
             }
+
             ConnectedEvent();
             ReceiveBytes();
         }
@@ -91,7 +90,7 @@ namespace HiSocket.Tcp
 
         public void Connect(string ip, int port)
         {
-            IPEndPoint iep = null;
+            IPEndPoint iep;
             try
             {
                 iep = new IPEndPoint(IPAddress.Parse(ip), port);
@@ -101,12 +100,13 @@ namespace HiSocket.Tcp
                 ExceptionEvent(e);
                 return;
             }
+
             Connect(iep);
         }
 
         public void Connect(IPAddress ip, int port)
         {
-            IPEndPoint iep = null;
+            IPEndPoint iep;
             try
             {
                 iep = new IPEndPoint(ip, port);
@@ -116,12 +116,13 @@ namespace HiSocket.Tcp
                 ExceptionEvent(e);
                 return;
             }
+
             Connect(iep);
         }
 
         public void ConnectWWW(string www, int port)
         {
-            IPEndPoint iep = null;
+            IPEndPoint iep;
             try
             {
                 var hostEntry = Dns.GetHostEntry(www);
@@ -132,6 +133,7 @@ namespace HiSocket.Tcp
                 ExceptionEvent(e);
                 return;
             }
+
             Connect(iep);
         }
 
@@ -139,6 +141,11 @@ namespace HiSocket.Tcp
         {
             try
             {
+                if (Socket == null)
+                {
+                    ExceptionEvent(new InvalidOperationException("socket not connected"));
+                    return;
+                }
                 if (SendBuffer.Index > 0)
                 {
                     Socket.BeginSend(SendBuffer.Buffer, 0, SendBuffer.Index, SocketFlags.None, SendCallback, Socket);
@@ -159,7 +166,6 @@ namespace HiSocket.Tcp
             catch (Exception e)
             {
                 ExceptionEvent(e);
-                return;
             }
         }
 
@@ -167,6 +173,11 @@ namespace HiSocket.Tcp
         {
             try
             {
+                if (Socket == null)
+                {
+                    ExceptionEvent(new InvalidOperationException("socket not connected"));
+                    return;
+                }
                 //write into buffer, maybe cannot finish send all at one time, resend them
                 SendBuffer.WriteAtEnd(bytes, index, length);
                 SendBytesInBuffer();
@@ -176,13 +187,14 @@ namespace HiSocket.Tcp
                 ExceptionEvent(e);
             }
         }
+
         private void SendCallback(IAsyncResult ar)
         {
             try
             {
-                var socket = ar.AsyncState as System.Net.Sockets.Socket;
+                var socket = ar.AsyncState as Socket;
                 int length = 0;
-                length = socket.EndSend(ar);
+                if (socket != null) length = socket.EndSend(ar);
                 if (length > 0)
                 {
                     byte[] data = SendBuffer.ReadFromHead(length);
@@ -190,7 +202,7 @@ namespace HiSocket.Tcp
                     int remain = SendBuffer.Index;
                     if (remain > 0)
                     {
-                        SendBytes(SendBuffer.Buffer, 0, SendBuffer.Index);
+                        SendBytesInBuffer();
                     }
                 }
                 else
@@ -216,6 +228,7 @@ namespace HiSocket.Tcp
                 ExceptionEvent(e);
                 return;
             }
+
             DisconnectedEvent();
         }
 
@@ -234,12 +247,16 @@ namespace HiSocket.Tcp
             {
                 int index = ReceiveBuffer.Index;
                 int count = ReceiveBuffer.GetCurrentCapcity();
+                if (count <= 0)
+                {
+                    ExceptionEvent(new InvalidOperationException("receive buffer full"));
+                    return;
+                }
                 Socket.BeginReceive(ReceiveBuffer.Buffer, index, count, SocketFlags.None, ReceiveCallback, Socket);
             }
             catch (Exception e)
             {
                 ExceptionEvent(e);
-                return;
             }
         }
 
@@ -247,9 +264,9 @@ namespace HiSocket.Tcp
         {
             try
             {
-                var socket = ar.AsyncState as System.Net.Sockets.Socket;
+                var socket = ar.AsyncState as Socket;
                 int length = 0;
-                length = socket.EndReceive(ar);
+                if (socket != null) length = socket.EndReceive(ar);
                 if (length > 0)
                 {
                     ReceiveBuffer.IncreaseIndex(length);

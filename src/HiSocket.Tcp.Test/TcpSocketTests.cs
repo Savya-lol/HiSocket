@@ -65,13 +65,13 @@ namespace HiSocket.Tcp.Test
                 isConnected = false;
                 evt.Set();
             };
-            tcp.Connect("127.0.0.1", 999);
-            evt.WaitOne();
+            tcp.Connect("127.0.0.1", server.Port);
+            Assert.IsTrue(evt.WaitOne(2000), "timeout waiting for connect");
             Assert.IsTrue(isConnecting);
             Assert.IsTrue(isConnected);
 
             tcp.Disconnect();
-            evt.WaitOne();
+            Assert.IsTrue(evt.WaitOne(2000), "timeout waiting for disconnect");
             Assert.IsFalse(isConnected);
         }
 
@@ -91,8 +91,8 @@ namespace HiSocket.Tcp.Test
             {
                 tcp.SendBytes(byte1);
             };
-            tcp.Connect("127.0.0.1", 999);
-            evt.WaitOne();
+            tcp.Connect("127.0.0.1", server.Port);
+            Assert.IsTrue(evt.WaitOne(2000), "timeout waiting for send");
             Assert.AreEqual(byte1[0], byte2[0]);
         }
 
@@ -113,8 +113,8 @@ namespace HiSocket.Tcp.Test
             {
                 tcp.SendBytes(byte1);
             };
-            tcp.Connect("127.0.0.1", 999);
-            evt.WaitOne();
+            tcp.Connect("127.0.0.1", server.Port);
+            Assert.IsTrue(evt.WaitOne(2000), "timeout waiting for receive");
             Assert.AreEqual(byte1[0], byte2[0]);
             Assert.AreEqual(byte1[1], byte2[1]);
         }
@@ -140,7 +140,7 @@ namespace HiSocket.Tcp.Test
                 evt.Set();
             };
             tcp.Connect("123", 999);
-            evt.WaitOne();
+            Assert.IsTrue(evt.WaitOne(2000), "timeout waiting for exception");
             Assert.IsNotNull(testException);
         }
     }

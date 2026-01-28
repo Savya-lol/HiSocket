@@ -1,9 +1,9 @@
 ﻿/***************************************************************
  * Description: Block buffer for reuse array
- * 
+ *
  * Documents: https://github.com/hiram3512/HiSocket
  * Support: hiramtan@live.com
-***************************************************************/
+ ***************************************************************/
 
 namespace HiSocket.Tcp
 {
@@ -16,7 +16,7 @@ namespace HiSocket.Tcp
         /// Add head bytes and pack a new bytes to send
         /// </summary>
         /// <param name="message"></param>
-        /// <param name="bytes"></param>
+        /// <param name="sendBuffer"></param>
         void Pack(byte[] message, IBlockBuffer<byte> sendBuffer);
 
         /// <summary>

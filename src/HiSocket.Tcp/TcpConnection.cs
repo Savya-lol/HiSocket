@@ -32,7 +32,7 @@ namespace HiSocket.Tcp
         {
             if (package == null)
             {
-                ExceptionEvent(new Exception("package is null"));
+                throw new ArgumentNullException(nameof(package));
             }
             _package = package;
             OnReceiveBytes += OnReceiveBytesFromSocket;
@@ -43,7 +43,7 @@ namespace HiSocket.Tcp
         {
             if (data == null || data.Length == 0)
             {
-                ExceptionEvent(new Exception("data null or empty"));
+                throw new ArgumentException("data null or empty", nameof(data));
             }
             SendMessageEvent(data);
             _package.Pack(data, SendBuffer);
@@ -52,9 +52,16 @@ namespace HiSocket.Tcp
 
         private void OnReceiveBytesFromSocket(IBlockBuffer<byte> buffer)
         {
-            byte[] bytes = new byte[] { };
-            _package.Unpack(buffer, ref bytes);
-            ReceiveMessageEvent(bytes);
+            while (true)
+            {
+                byte[] bytes = null;
+                _package.Unpack(buffer, ref bytes);
+                if (bytes == null || bytes.Length == 0)
+                {
+                    break;
+                }
+                ReceiveMessageEvent(bytes);
+            }
         }
 
         private void ReceiveMessageEvent(byte[] data)

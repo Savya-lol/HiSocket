@@ -52,8 +52,8 @@ namespace HiSocket.Tcp.Test
             {
                 tcp.Send(byte1);
             };
-            tcp.Connect("127.0.0.1", 999);
-            evt.WaitOne();
+            tcp.Connect("127.0.0.1", server.Port);
+            Assert.IsTrue(evt.WaitOne(2000), "timeout waiting for send event");
             Assert.AreEqual(byte1[0], byte2[0]);
         }
 
@@ -75,8 +75,8 @@ namespace HiSocket.Tcp.Test
             {
                 tcp.Send(byte1);
             };
-            tcp.Connect("127.0.0.1", 999);
-            evt.WaitOne();
+            tcp.Connect("127.0.0.1", server.Port);
+            Assert.IsTrue(evt.WaitOne(2000), "timeout waiting for receive event");
             Assert.AreEqual(byte1[0], byte2[0]);
         }
     }

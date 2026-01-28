@@ -6,8 +6,6 @@
 ***************************************************************/
 
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace HiSocket.Tcp
 {
@@ -24,8 +22,14 @@ namespace HiSocket.Tcp
         /// <param name="key"></param>
         public static void SetKey(string key)
         {
-            if (_key.Length != 32)
-                throw new Exception("please check key, current length is: " + _key.Length);
+            if (key == null)
+            {
+                throw new ArgumentNullException(nameof(key));
+            }
+            if (key.Length != 32)
+            {
+                throw new Exception("please check key, current length is: " + key.Length);
+            }
             _key = key;
         }
 

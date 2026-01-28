@@ -40,9 +40,31 @@ It is a lightweight client socket solution, you can used it in Unity3d or C# pro
         }
 ```
 
+ UDP Quick Start:
+```csharp
+        //udp example
+        private UdpSocket udp;
+        void InitUdp()
+        {
+            udp = new UdpSocket();
+            udp.Bind(0); //bind random local port
+            udp.OnReceiveBytes += (data, remote) =>
+            {
+                //get message from server
+            };
+            udp.Connect("127.0.0.1", 9000);
+            udp.StartReceive();
+        }
+        void SendUdp()
+        {
+            udp.SendBytes(new byte[] { 1, 2, 3 });
+        }
+```
+
 More example:
 - C# project example:[Example](src/HiSocket.Example)
 - Unity project example:[Example](src/HiSocket.Example_Unity)
+- UDP example:[Example](src/HiSocket.Udp.Example)
 
 -----
 
@@ -54,6 +76,8 @@ This project contains:
     - Plugin
       - Ping
       - Statistical
+- Udp
+    - UdpSocket
 - Message
     - Binary Message
     - Protobuf Message
@@ -62,6 +86,7 @@ This project contains:
 
 ### Features
 - Support Tcp socket
+- Support Udp socket
 - Scalable byte Array
 - High-performance byte block buffer
 - Message registration and call back
@@ -237,6 +262,5 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
 
 

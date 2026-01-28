@@ -16,36 +16,80 @@ namespace HiSocket.Tcp.Test
     {
         private Socket socket;
         private bool isOn = true;
+        public int Port { get; private set; }
         public TestServer()
         {
-            IPEndPoint iep = new IPEndPoint(IPAddress.Parse("127.0.0.1"), 999);
+            IPEndPoint iep = new IPEndPoint(IPAddress.Loopback, 0);
             socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             socket.Bind(iep);
+            Port = ((IPEndPoint)socket.LocalEndPoint).Port;
             socket.Listen(5);
             socket.NoDelay = true;
-            new Thread(Watcher).Start();
+            new Thread(Watcher) { IsBackground = true }.Start();
         }
         void Watcher()
         {
             byte[] buffer = new byte[1 << 16];
-            while (isOn)
+            try
             {
-                var client = socket.Accept();
-                int length = 0;
-                while ((length = client.Receive(buffer)) > 0)
+                while (isOn)
                 {
-                    byte[] toSend = new byte[length];
-                    Array.Copy(buffer, 0, toSend, 0, toSend.Length);
-                    Console.WriteLine(toSend.Length);
-                    client.Send(toSend);
+                    Socket client = null;
+                    try
+                    {
+                        client = socket.Accept();
+                    }
+                    catch (SocketException)
+                    {
+                        if (!isOn)
+                        {
+                            break;
+                        }
+                        continue;
+                    }
+                    while (isOn)
+                    {
+                        int length = 0;
+                        try
+                        {
+                            length = client.Receive(buffer);
+                        }
+                        catch (SocketException)
+                        {
+                            break;
+                        }
+                        if (length <= 0)
+                        {
+                            break;
+                        }
+                        byte[] toSend = new byte[length];
+                        Array.Copy(buffer, 0, toSend, 0, toSend.Length);
+                        client.Send(toSend);
+                    }
+                    try
+                    {
+                        client?.Close();
+                    }
+                    catch
+                    {
+                    }
                 }
+            }
+            catch
+            {
             }
         }
 
         public void Close()
         {
             isOn = false;
-            socket.Close();
+            try
+            {
+                socket?.Close();
+            }
+            catch
+            {
+            }
             socket = null;
         }
     }

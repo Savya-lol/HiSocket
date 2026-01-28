@@ -1,13 +1,11 @@
 ﻿/***************************************************************
  * Description: Block buffer for reuse array
- * 
+ *
  * Documents: https://github.com/hiram3512/HiSocket
  * Support: hiramtan@live.com
-***************************************************************/
+ ***************************************************************/
 
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace HiSocket.Tcp
 {
@@ -17,12 +15,12 @@ namespace HiSocket.Tcp
     public interface ITcpConnection
     {
         /// <summary>
-        /// Trigger when send message
+        /// Trigger when send a message
         /// </summary>
         event Action<byte[]> OnSendMessage;
 
         /// <summary>
-        /// Trigger when recieve message
+        /// Trigger when receive a message
         /// </summary>
         event Action<byte[]> OnReceiveMessage;
 

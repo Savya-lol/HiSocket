@@ -1,13 +1,11 @@
 ﻿/***************************************************************
  * Description: Block buffer for reuse array
- * 
+ *
  * Documents: https://github.com/hiram3512/HiSocket
  * Support: hiramtan@live.com
-***************************************************************/
+ ***************************************************************/
 
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace HiSocket.Tcp
 {
@@ -50,6 +48,8 @@ namespace HiSocket.Tcp
         /// Write at end and move index
         /// </summary>
         /// <param name="data"></param>
+        /// <param name="sourceIndex"></param>
+        /// <param name="sourceLength"></param>
         void WriteAtEnd(T[] data, int sourceIndex, int sourceLength);
 
         /// <summary>

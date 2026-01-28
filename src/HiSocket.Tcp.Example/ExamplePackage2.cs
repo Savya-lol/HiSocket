@@ -28,9 +28,9 @@ namespace HiSocket.Tcp.Example
             {
                 byte[] lengthBytes = receiveBuffer.TryReadFromHead(4);
                 int length = BitConverter.ToInt32(lengthBytes, 0);
-                if (receiveBuffer.Index >= length)//buffer中有足够数据
+                if (receiveBuffer.Index >= 4 + length)//buffer中有足够数据
                 {
-                    receiveBuffer.IncreaseIndex(4);//消息头,假设用int标识,4字节,开始读取消息体
+                    receiveBuffer.ReadFromHead(4);//consume header
                     message = receiveBuffer.ReadFromHead(length);
                 }
             }
